@@ -1,0 +1,5 @@
+api
+domain
+ingestion
+retrieval
+storage

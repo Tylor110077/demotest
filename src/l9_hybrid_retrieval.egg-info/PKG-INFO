@@ -1,0 +1,11 @@
+Metadata-Version: 2.4
+Name: l9-hybrid-retrieval
+Version: 0.1.0
+Summary: MVP for parsing candidate markdown reports and hybrid HR retrieval.
+Requires-Python: >=3.9
+Requires-Dist: fastapi<1.0,>=0.115
+Requires-Dist: pydantic<3.0,>=2.7
+Requires-Dist: uvicorn<1.0,>=0.30
+Provides-Extra: dev
+Requires-Dist: httpx<1.0,>=0.27; extra == "dev"
+Requires-Dist: pytest<9.0,>=8.2; extra == "dev"

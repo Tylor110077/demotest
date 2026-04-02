@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>L9 Dynamic Sandbox</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">L9 Dynamic Sandbox</p>
+          <h1>把候选人的非结构化报告，变成可追问、可排序、可解释的搜索结果。</h1>
+          <p class="lede">
+            这是一个贴在现有 API 之上的轻量工作台。页面只调用 <code>/ingest</code> 和
+            <code>/search</code>，不引入新的后端状态，不改原有流程。
+          </p>
+        </div>
+        <div class="hero-panel">
+          <div class="signal">
+            <span class="signal-label">Current Mode</span>
+            <strong>Markdown Ingest + Hybrid Search</strong>
+          </div>
+          <div class="signal-grid">
+            <div>
+              <span>Data Plane</span>
+              <strong>SQLite</strong>
+            </div>
+            <div>
+              <span>Retrieval</span>
+              <strong>Hybrid</strong>
+            </div>
+            <div>
+              <span>API Surface</span>
+              <strong>2 endpoints</strong>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="overview-strip">
+        <div class="overview-item">
+          <span>Workflow</span>
+          <strong>Parse → Store → Retrieve</strong>
+        </div>
+        <div class="overview-item">
+          <span>Input</span>
+          <strong>Candidate Markdown</strong>
+        </div>
+        <div class="overview-item">
+          <span>Output</span>
+          <strong>Match Score + Reasons</strong>
+        </div>
+        <div class="overview-item">
+          <span>Frontend Role</span>
+          <strong>Thin Client Only</strong>
+        </div>
+      </section>
+
+      <main class="workspace">
+        <section class="rail rail-ingest">
+          <div class="section-head">
+            <p class="section-kicker">Ingest</p>
+            <h2>导入候选人 Markdown</h2>
+          </div>
+          <p class="section-note">先入库，再搜索。导入成功后会在下方生成候选人摘要。</p>
+          <label class="field-label" for="markdown-input">候选人报告</label>
+          <textarea
+            id="markdown-input"
+            spellcheck="false"
+            placeholder="粘贴候选人 Markdown 报告，或先点击“加载样例”。"
+          ></textarea>
+          <div class="actions">
+            <button id="load-sample" class="ghost">加载样例</button>
+            <button id="reset-button" class="ghost">Reset Demo Data</button>
+            <button id="ingest-button" class="primary">写入索引</button>
+          </div>
+          <div id="ingest-status" class="status-box" aria-live="polite">
+            等待导入。
+          </div>
+          <div id="candidate-brief" class="candidate-brief">
+            <div class="brief-empty">导入后会显示候选人姓名、年限和生成的检索块数量。</div>
+          </div>
+          <div class="normalization-panel">
+            <div class="panel-head">
+              <p class="panel-title">统一化结果</p>
+              <span id="normalization-badge" class="mode-badge mode-idle">等待导入</span>
+            </div>
+            <p id="normalization-meta" class="panel-note">原始简历会先被统一化，再进入解析与入库。</p>
+            <pre id="normalized-preview" class="preview-box">等待导入。</pre>
+          </div>
+        </section>
+
+        <section class="rail rail-search">
+          <div class="section-head">
+            <p class="section-kicker">Search</p>
+            <h2>执行 HR 自然语言检索</h2>
+          </div>
+          <p class="section-note">查询会先拆成硬条件、评分阈值和偏好，再执行混合检索。</p>
+          <label class="field-label" for="search-input">搜索需求</label>
+          <textarea
+            id="search-input"
+            spellcheck="false"
+            placeholder="例如：我要一个精通 Python 的，且在 AI 面试中抗压能力得分超过 8 分的人，最好有处理高并发的经验"
+          ></textarea>
+          <div class="preset-row">
+            <button class="preset-chip" data-query="我要一个精通 Python 的，且在 AI 面试中抗压能力得分超过 8 分的人，最好有处理高并发的经验">
+              Python + 抗压 + 高并发
+            </button>
+            <button class="preset-chip" data-query="需要 FastAPI 背景，沟通表达至少 7.5 分，抗压能力高于 8.2，最好有 Kafka 经验">
+              FastAPI + 沟通 + Kafka
+            </button>
+          </div>
+          <div class="actions">
+            <button id="fill-query" class="ghost">填充示例查询</button>
+            <button id="search-button" class="primary">开始检索</button>
+          </div>
+          <div id="query-summary" class="query-summary">
+            尚未执行查询。
+          </div>
+          <div id="query-chips" class="chip-board">
+            <span class="chip chip-muted">等待查询解析</span>
+          </div>
+        </section>
+      </main>
+
+      <section class="results-section">
+        <div class="results-header">
+          <div class="section-head">
+            <p class="section-kicker">Results</p>
+            <h2>匹配结果与证据</h2>
+          </div>
+          <div id="results-meta" class="results-summary">尚未执行检索。</div>
+        </div>
+        <div id="results" class="results-empty">先导入候选人，再执行检索。</div>
+      </section>
+    </div>
+
+    <template id="result-template">
+      <article class="result-item">
+        <div class="result-topline">
+          <div>
+            <p class="result-name"></p>
+            <p class="result-submeta"></p>
+          </div>
+          <div class="score-pill">
+            <span class="score-value"></span>
+            <span class="score-label">match</span>
+          </div>
+        </div>
+        <div class="score-bar"><span class="score-fill"></span></div>
+        <ul class="reason-list"></ul>
+        <div class="evidence-block">
+          <p class="evidence-heading">命中证据</p>
+          <div class="evidence-list"></div>
+        </div>
+      </article>
+    </template>
+
+    <script src="/static/app.js" defer></script>
+  </body>
+</html>
